@@ -124,6 +124,8 @@ function openSite(){
     var h=location.hash.slice(1);if(h&&PRESETS[h]){applyPreset(h);var t=$('#triagem');if(t)t.scrollIntoView()}
   },950);
 }
+var DESK=window.matchMedia&&matchMedia('(min-width:1024px)').matches;
+if(DESK){$('#abertura').style.display='none';openSite()}
 (function(){
   var c=$('#knee');if(!c)return;
   var HIP={x:170,y:28},KNEE={x:170,y:150},L1=122,L2=132;
@@ -224,25 +226,30 @@ function openSite(){
 })();
 
 /* ---------- Mapa da sua dor ---------- */
-var REG={pescoco:'Pescoço',ombro:'Ombro',coluna:'Coluna (parte alta)',lombar:'Lombar',quadril:'Quadril e coxa',joelho:'Joelho',canela:'Canela',tornozelo:'Tornozelo e pé',braco:'Braço e mão',neuro:'Neurológico ou movimento (AVC, TCE, equilíbrio)'};
+var REG={pescoco:'Pescoço',ombro:'Ombro',coluna:'Coluna (parte alta)',lombar:'Lombar',quadril:'Quadril e coxa',joelho:'Joelho',canela:'Canela',tornozelo:'Tornozelo e pé',braco:'Braço e mão',neuro:'Neurológico (AVC, TCE, equilíbrio)'};
 var TIMES=['Poucos dias','Algumas semanas','1 a 3 meses','3 a 6 meses','6 meses a 1 ano','Mais de 1 ano'];
-var CAUSES=[['corrida','Corrida ou treino','person-simple-run'],['cirurgia','Cirurgia','bandaids'],['queda','Queda ou pancada','warning'],['trabalho','Trabalho e postura','armchair'],['avc','AVC ou neuro','brain'],['nao','Não sei','question']];
+var CAUSES=[['corrida','Corrida ou treino','person-simple-run'],['cirurgia','Cirurgia','bandaids'],['queda','Queda ou pancada','warning'],['trabalho','Trabalho e postura','armchair'],['avc','Neuro','brain'],['nao','Não sei','question']];
 var GOALS=[['correr','Correr'],['treinar','Treinar'],['trabalhar','Trabalhar sem dor'],['andar','Andar com segurança'],['outro','Outro']];
-var FLAGS=[['f1','Perda súbita de força ou da fala'],['f2','Dormência na região íntima ou perda de controle da urina ou das fezes'],['f3','Trauma forte recente'],['f4','Febre com dor intensa']];
+var FLAGS=[['f1','Perda súbita de força ou da fala'],['f2','Perda de controle da urina ou das fezes, ou dormência na região íntima'],['f3','Trauma forte recente'],['f4','Febre com dor intensa'],['d1','Dormência em alguma região específica do corpo']];
+var SOFT={d1:1};
+function redFlags(){return S.flags.filter(function(f){return !SOFT[f]})}
 var PLACES={clinica:'Espaço em Teresina',casa:'Em casa (domiciliar)'};
 var S;
-function resetS(){S={region:null,intensity:null,time:null,cause:null,goal:null,place:null,flags:[],none:false}}
+function goalsTxt(){return GOALS.filter(function(g){return S.goals.indexOf(g[0])>-1}).map(function(g){return g[1]}).join(', ')}
+function resetS(){S={region:null,intensity:null,time:null,cause:null,goals:[],place:null,flags:[],none:false}}
 resetS();
-var PRESETS={corrida:1,joelho:1,coluna:1,'pos-cirurgico':1,neuro:1,domiciliar:1,idosos:1};
+var PRESETS={esportiva:1,marcha:1,corrida:1,joelho:1,coluna:1,'pos-cirurgico':1,neuro:1,domiciliar:1,idosos:1};
 function applyPreset(n){
   resetS();
-  if(n==='corrida'){S.cause='corrida';S.goal='correr'}
+  if(n==='corrida'){S.cause='corrida';S.goals=['correr']}
+  if(n==='esportiva'){S.cause='corrida';S.goals=['treinar']}
+  if(n==='marcha')S.goals=['andar'];
   if(n==='joelho')S.region='joelho';
   if(n==='coluna')S.region='lombar';
   if(n==='pos-cirurgico')S.cause='cirurgia';
   if(n==='neuro'){S.region='neuro';S.cause='avc'}
   if(n==='domiciliar')S.place='casa';
-  if(n==='idosos')S.goal='andar';
+  if(n==='idosos')S.goals=['andar'];
   idx=0;if($('#tri'))render();
 }
 document.addEventListener('click',function(e){
@@ -273,11 +280,11 @@ function ring(y,rx,rz,n,reg,cx,cz){cx=cx||0;cz=cz||0;for(var i=0;i<n;i++){var a=
 
 var idx=0,tdone=false;
 var STEPS=[
-  {q:'Onde está o <b>incômodo</b>?',h:'Arraste para girar o corpo. Toque na região.',ok:function(){return !!S.region},pick:function(){return S.region?REG[S.region]:''}},
+  {q:'Onde está sua <b>dor</b>?',h:'Arraste para girar o corpo. Toque na região.',ok:function(){return !!S.region},pick:function(){return S.region?REG[S.region]:''}},
   {q:'Qual a <b>intensidade</b>?',h:'Gire o botão de 0 (nada) a 10 (máxima).',ok:function(){return S.intensity!=null},pick:function(){return S.intensity!=null?S.intensity+'/10':''}},
   {q:'Há <b>quanto tempo</b>?',h:'Arraste a régua até o período.',ok:function(){return S.time!=null},pick:function(){return S.time!=null?TIMES[S.time]:''}},
   {q:'Como <b>começou</b>?',h:'Escolha o que mais se aproxima.',ok:function(){return !!S.cause},pick:function(){var c=CAUSES.filter(function(c){return c[0]===S.cause})[0];return c?c[1]:''}},
-  {q:'Quero <b>voltar a</b>…',h:'Toque na parada ou arraste o corredor.',ok:function(){return !!S.goal},pick:function(){var g=GOALS.filter(function(g){return g[0]===S.goal})[0];return g?g[1]:''}},
+  {q:'Quero <b>voltar a</b>…',h:'Toque nas paradas. Pode marcar mais de uma.',ok:function(){return S.goals.length>0},pick:function(){return goalsTxt()}},
   {q:'Onde prefere <b>ser atendido</b>?',h:'Deslize a chave.',ok:function(){return !!S.place},pick:function(){return S.place?PLACES[S.place]:''}},
   {q:'Algum <b>sinal de alerta</b>?',h:'Marque se algum destes aconteceu.',ok:function(){return S.flags.length>0||S.none},pick:function(){return S.flags.length?S.flags.length+' marcado(s)':(S.none?'Nenhum':'')}}
 ];
@@ -305,7 +312,7 @@ function render(){
 }
 function paneHTML(i){
   if(i===0){
-    return '<canvas id="body3d" aria-label="Corpo em pontos que gira. Toque na região do incômodo."></canvas><div class="regchips" id="regchips">'+Object.keys(REG).map(function(k){return '<button type="button" class="rc'+(S.region===k?' on':'')+'" data-r="'+k+'">'+(k==='neuro'?'É neurológico ou de movimento':REG[k])+'</button>'}).join('')+'</div>';
+    return '<canvas id="body3d" aria-label="Corpo em pontos que gira. Toque na região da dor."></canvas><div class="regchips" id="regchips">'+Object.keys(REG).map(function(k){return '<button type="button" class="rc'+(S.region===k?' on':'')+'" data-r="'+k+'">'+(k==='neuro'?'É neurológico ou de movimento':REG[k])+'</button>'}).join('')+'</div>';
   }
   if(i===1){
     return '<div class="knob-wrap"><svg id="knob" viewBox="0 0 200 200" aria-label="Botão de intensidade"></svg></div><div class="knob-btns"><button type="button" class="kb" id="kmin" aria-label="Diminuir">−</button><button type="button" class="kb" id="kplus" aria-label="Aumentar">+</button></div>';
@@ -317,7 +324,7 @@ function paneHTML(i){
     return '<div class="opts">'+CAUSES.map(function(c){return '<button type="button" class="opt'+(S.cause===c[0]?' on':'')+'" data-c="'+c[0]+'">'+ic(c[2])+'<span>'+c[1]+'</span></button>'}).join('')+'</div>';
   }
   if(i===4){
-    return '<div class="pista"><div class="pista-line" id="pl"><div class="pista-run" id="pr"><img src="assets/emblema.svg" alt="" width="40" height="37"></div></div><div class="pista-stops">'+GOALS.map(function(g){return '<button type="button" class="pstop'+(S.goal===g[0]?' on':'')+'" data-g="'+g[0]+'"><i></i>'+g[1]+'</button>'}).join('')+'</div></div>';
+    return '<div class="pista"><div class="pista-line" id="pl"><div class="pista-run" id="pr"><img src="assets/emblema.svg" alt="" width="40" height="37"></div></div><div class="pista-stops">'+GOALS.map(function(g){return '<button type="button" class="pstop'+(S.goals.indexOf(g[0])>-1?' on':'')+'" data-g="'+g[0]+'"><i></i>'+g[1]+'</button>'}).join('')+'</div></div>';
   }
   if(i===5){
     return '<div class="switch'+(S.place==='clinica'?' a':S.place==='casa'?' b':'')+'" id="sw"><i></i><button type="button" class="sw" data-p="clinica">'+ic('buildings')+'Espaço em Teresina</button><button type="button" class="sw" data-p="casa">'+ic('house')+'Em casa, domiciliar</button></div>';
@@ -426,14 +433,15 @@ function initRuler(){
 function initTrack(){
   var pl=$('#pl'),pr=$('#pr'),stops=$$('.pstop',body);
   function put(i){pr.style.left='calc('+((i+.5)*20)+'% - 20px)'}
-  function sel(k){S.goal=GOALS[k][0];stops.forEach(function(s,j){s.classList.toggle('on',j===k)});put(k);upd()}
-  var cur=GOALS.map(function(g){return g[0]}).indexOf(S.goal);put(cur<0?0:cur);
-  stops.forEach(function(s,i){s.addEventListener('click',function(){sel(i)})});
-  var d=false;
-  function fromPtr(e){var r=pl.getBoundingClientRect();sel(clamp(Math.floor((e.clientX-r.left)/r.width*5),0,4))}
-  pl.addEventListener('pointerdown',function(e){d=true;pl.setPointerCapture(e.pointerId);fromPtr(e)});
-  pl.addEventListener('pointermove',function(e){if(d)fromPtr(e)});
-  pl.addEventListener('pointerup',function(){d=false});
+  function tog(k){
+    var id=GOALS[k][0],p=S.goals.indexOf(id);
+    if(p>-1)S.goals.splice(p,1);else S.goals.push(id);
+    stops.forEach(function(s,j){s.classList.toggle('on',S.goals.indexOf(GOALS[j][0])>-1)});
+    var last=S.goals.length?GOALS.map(function(g){return g[0]}).indexOf(S.goals[S.goals.length-1]):k;put(last);upd()
+  }
+  var cur=S.goals.length?GOALS.map(function(g){return g[0]}).indexOf(S.goals[S.goals.length-1]):0;put(cur<0?0:cur);
+  stops.forEach(function(s,i){s.addEventListener('click',function(){tog(i)})});
+  pl.addEventListener('pointerdown',function(e){var r=pl.getBoundingClientRect();tog(clamp(Math.floor((e.clientX-r.left)/r.width*5),0,4))});
 }
 nextB.addEventListener('click',function(){
   if(idx>=7){resetS();idx=0;render();return}
@@ -448,15 +456,15 @@ var CARE={
   neuro:['Neurofuncional (PNF)','Foco em marcha, equilíbrio e retomada de função com o conceito PNF, para AVC, TCE, pé caído e outras condições neurológicas.'],
   pos:['Pós-cirúrgico','Recuperação por critério de movimento: mobilidade, força, controle e carga entram em fases, não por calendário.'],
   corr:['Corredor','Leitura da pisada, da carga e do gesto para voltar a correr com critério e menos risco de repetir a dor.'],
-  coluna:['Coluna e dor persistente','Entender como a rotina e a postura alimentam a dor e reconstruir o movimento com progressão.'],
+  coluna:['Coluna e dor crônica','Entender como a rotina e a postura alimentam a dor e reconstruir o movimento com progressão.'],
   trauma:['Traumato-ortopédica','Avaliação do que a queda ou a pancada alterou no movimento, com reabilitação por etapas.'],
   geral:['Avaliação geral','Uma avaliação completa do movimento para entender a origem do incômodo antes de definir o caminho.']
 };
 function carePath(){
-  var r=S.region,c=S.cause,g=S.goal;
+  var r=S.region,c=S.cause,g=S.goals;
   if(r==='neuro'||c==='avc')return 'neuro';
   if(c==='cirurgia')return 'pos';
-  if(c==='corrida'||g==='correr')return 'corr';
+  if(c==='corrida'||g.indexOf('correr')>-1)return 'corr';
   if(['pescoco','coluna','lombar'].indexOf(r)>-1&&(c==='trabalho'||c==='nao'))return 'coluna';
   if(c==='queda')return 'trauma';
   return 'geral';
@@ -475,17 +483,19 @@ function similarId(p){
   return '23';
 }
 function showResult(){
-  var p=carePath(),care=CARE[p],red=S.flags.length>0;
-  var goal=GOALS.filter(function(g){return g[0]===S.goal})[0][1],cause=CAUSES.filter(function(c){return c[0]===S.cause})[0][1];
+  var p=carePath(),care=CARE[p],red=redFlags().length>0,soft=S.flags.indexOf('d1')>-1;
+  var goal=goalsTxt(),cause=CAUSES.filter(function(c){return c[0]===S.cause})[0][1];
   var L=['Olá, Dr. Karl! Fiz a triagem no seu link.','Região: '+REG[S.region],'Intensidade: '+S.intensity+'/10','Há quanto tempo: '+TIMES[S.time],'Como começou: '+cause,'Quero voltar a: '+goal,'Atendimento: '+PLACES[S.place]];
   if(red)L.push('Sinal de alerta: sim');
+  if(soft)L.push('Dormência: sim');
   L.push('Quero agendar uma avaliação.');
   var href=WA+'?text='+L.map(encodeURIComponent).join('%0A');
   var mods=[];
   if(S.intensity>=7)mods.push('A intensidade que você marcou pede prioridade: tente a avaliação nos próximos dias.');
   if(S.time===0)mods.push('É uma fase recente. Quanto antes o movimento for lido, mais simples costuma ser o caminho.');
-  if(S.time>=2)mods.push('Dor que dura meses é tratada como dor persistente, e o Karl explica isso em um reel sobre dor crônica.');
-  if(S.goal==='andar')mods.push('Marcha e equilíbrio entram como foco da avaliação.');
+  if(S.time>=2)mods.push('Dor que dura meses é tratada como dor crônica, e o Karl explica isso em um reel.');
+  if(soft)mods.push('Dormência merece ser avaliada. Conte onde sente e desde quando, para o Karl priorizar a leitura.');
+  if(S.goals.indexOf('andar')>-1)mods.push('Marcha e equilíbrio entram como foco da avaliação.');
   var cs=$('#cases li[data-id="'+similarId(p)+'"]')||$('#cases li');
   var html='';
   if(red)html+='<div class="urgent"><h3>Procure atendimento de urgência agora</h3><p>Algum dos sinais que você marcou pede avaliação médica imediata, antes de qualquer fisioterapia.</p><p>Ligue 192 (SAMU) ou vá ao pronto-socorro mais próximo.</p><a href="tel:192">'+ic('siren')+'Ligar 192</a></div>';
