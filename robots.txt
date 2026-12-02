@@ -10,4 +10,4 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: https://mandapropiqui-debug.github.io/karl-jansem/sitemap.xml
+Sitemap: https://karljansemfisio.com.br/sitemap.xml
