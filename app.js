@@ -96,10 +96,10 @@ function say(txt){
   void mascot.offsetWidth;mascot.classList.add('show');
   clearTimeout(mTm);mTm=setTimeout(function(){mascot.classList.remove('show')},4300);
 }
-var LINES={links:'Oi! Aqui o movimento vira leitura.',triagem:'Gire o corpo e marque onde incomoda.',laudo:'Arraste a lente. Laudo não é sentença.',lesao:'Role devagar. A carga vai subindo.',frentes:'Escolha a sua frente de cuidado.',corredores:'Onde o seu pé toca o chão?',pnf:'Degrau por degrau, até o PNF 4A.',casos:'Filtre por região ou esporte.',opinioes:'5,0 no Google, com nome de quem foi.',faq:'Toque na pergunta e eu respondo.',contato:'Assine o mural e me chame.'};
+var LINES={links:'Oi! Aqui o movimento vira leitura.',triagem:'Gire o corpo e marque onde incomoda.',laudo:'Arraste a lente. Laudo não é sentença.',lesao:'Role devagar. A carga vai subindo.',frentes:'Escolha a sua frente de cuidado.',corredores:'Onde o seu pé toca o chão?',pnf:'Degrau por degrau, até o PNF 4A.',casos:'Filtre por região ou esporte.',opinioes:'5,0 no Google, com nome de quem foi.',faq:'Toque na pergunta e eu respondo.',contato:'Assine o mural e me chame.',parceiros:'Na mesma raia: quem corre junto.'};
 
 /* ---------- menu: acende conforme a seção ---------- */
-var MAP={links:'links',triagem:'triagem',laudo:'laudo',lesao:'laudo',frentes:'corredores',corredores:'corredores',pnf:'corredores',casos:'casos',opinioes:'casos',faq:'faq',contato:'contato'};
+var MAP={links:'links',triagem:'triagem',laudo:'laudo',lesao:'laudo',frentes:'corredores',corredores:'corredores',pnf:'corredores',casos:'casos',opinioes:'casos',faq:'faq',contato:'contato',parceiros:'contato'};
 (function(){
   var links=$$('#menu a');
   var io=new IntersectionObserver(function(es){es.forEach(function(e){
@@ -226,9 +226,9 @@ if(DESK){$('#abertura').style.display='none';openSite()}
 })();
 
 /* ---------- Mapa da sua dor ---------- */
-var REG={pescoco:'Pescoço',ombro:'Ombro',coluna:'Coluna (parte alta)',lombar:'Lombar',quadril:'Quadril e coxa',joelho:'Joelho',canela:'Canela',tornozelo:'Tornozelo e pé',braco:'Braço e mão',neuro:'Neurológico (AVC, TCE, equilíbrio)'};
+var REG={pescoco:'Pescoço',ombro:'Ombro',biceps:'Bíceps',braco:'Braço',punho:'Punho e mão',coluna:'Tórax',lombar:'Lombar',quadril:'Quadril',coxa:'Coxa',joelho:'Joelho',canela:'Canela',tornozelo:'Tornozelo e pé',neuro:'Neurológico (AVC, TCE, equilíbrio)'};
 var TIMES=['Poucos dias','Algumas semanas','1 a 3 meses','3 a 6 meses','6 meses a 1 ano','Mais de 1 ano'];
-var CAUSES=[['corrida','Corrida ou treino','person-simple-run'],['cirurgia','Cirurgia','bandaids'],['queda','Queda ou pancada','warning'],['trabalho','Trabalho e postura','armchair'],['avc','Neuro','brain'],['nao','Não sei','question']];
+var CAUSES=[['corrida','Treino','person-simple-run'],['cirurgia','Cirurgia','bandaids'],['queda','Queda ou trauma','warning'],['trabalho','Trabalho e postura','armchair'],['avc','Neuro','brain'],['nao','Não sei','question']];
 var GOALS=[['correr','Correr'],['treinar','Treinar'],['trabalhar','Trabalhar sem dor'],['andar','Andar com segurança'],['outro','Outro']];
 var FLAGS=[['f1','Perda súbita de força ou da fala'],['f2','Perda de controle da urina ou das fezes, ou dormência na região íntima'],['f3','Trauma forte recente'],['f4','Febre com dor intensa'],['d1','Dormência em alguma região específica do corpo']];
 var SOFT={d1:1};
@@ -238,7 +238,7 @@ var S;
 function goalsTxt(){return GOALS.filter(function(g){return S.goals.indexOf(g[0])>-1}).map(function(g){return g[1]}).join(', ')}
 function resetS(){S={region:null,intensity:null,time:null,cause:null,goals:[],place:null,flags:[],none:false}}
 resetS();
-var PRESETS={esportiva:1,marcha:1,corrida:1,joelho:1,coluna:1,'pos-cirurgico':1,neuro:1,domiciliar:1,idosos:1};
+var PRESETS={esportiva:1,marcha:1,corrida:1,joelho:1,coluna:1,'dor-cronica':1,recovery:1,'pos-cirurgico':1,neuro:1,domiciliar:1,idosos:1};
 function applyPreset(n){
   resetS();
   if(n==='corrida'){S.cause='corrida';S.goals=['correr']}
@@ -246,6 +246,8 @@ function applyPreset(n){
   if(n==='marcha')S.goals=['andar'];
   if(n==='joelho')S.region='joelho';
   if(n==='coluna')S.region='lombar';
+  if(n==='dor-cronica'){S.region='lombar';S.cause='nao'}
+  if(n==='recovery'){S.cause='corrida';S.goals=['treinar']}
   if(n==='pos-cirurgico')S.cause='cirurgia';
   if(n==='neuro'){S.region='neuro';S.cause='avc'}
   if(n==='domiciliar')S.place='casa';
@@ -268,9 +270,9 @@ function ring(y,rx,rz,n,reg,cx,cz){cx=cx||0;cz=cz||0;for(var i=0;i<n;i++){var a=
   [[33.5,9.2],[36.5,8.8],[39.5,9],[42.5,9.6]].forEach(function(p){ring(p[0],p[1],5,18,'lombar')});
   [[45.5,11],[48.5,11.5],[51.5,11]].forEach(function(p){ring(p[0],p[1],5.8,20,'quadril')});
   [-1,1].forEach(function(sd){
-    [20,23,26,29,32].forEach(function(y){ring(y,2.6,2.6,8,'ombro',sd*15.5)});
-    [35,38,41,44,47,50].forEach(function(y){ring(y,2.1,2.1,7,'braco',sd*(16+(y-34)*.07))});
-    [54,57,60,63].forEach(function(y,i){ring(y,4.6-i*.25,4.6-i*.25,10,'quadril',sd*5.6)});
+    [20,23,26,29,32].forEach(function(y,i){ring(y,2.6,2.6,8,i<2?'ombro':'biceps',sd*15.5)});
+    [35,38,41,44,47,50].forEach(function(y,i){ring(y,2.1,2.1,7,i<3?'braco':'punho',sd*(16+(y-34)*.07))});
+    [54,57,60,63].forEach(function(y,i){ring(y,4.6-i*.25,4.6-i*.25,10,'coxa',sd*5.6)});
     [66,69,72].forEach(function(y){ring(y,3.3,3.3,9,'joelho',sd*5.2)});
     [75,78,81,84,87].forEach(function(y,i){ring(y,2.9-i*.15,2.9-i*.15,8,'canela',sd*5)});
     [90,92.5].forEach(function(y){ring(y,2,2,8,'tornozelo',sd*5)});
@@ -457,7 +459,7 @@ var CARE={
   pos:['Pós-cirúrgico','Recuperação por critério de movimento: mobilidade, força, controle e carga entram em fases, não por calendário.'],
   corr:['Corredor','Leitura da pisada, da carga e do gesto para voltar a correr com critério e menos risco de repetir a dor.'],
   coluna:['Coluna e dor crônica','Entender como a rotina e a postura alimentam a dor e reconstruir o movimento com progressão.'],
-  trauma:['Traumato-ortopédica','Avaliação do que a queda ou a pancada alterou no movimento, com reabilitação por etapas.'],
+  trauma:['Traumato-ortopédica','Avaliação do que a queda ou o trauma alterou no movimento, com reabilitação por etapas.'],
   geral:['Avaliação geral','Uma avaliação completa do movimento para entender a origem do incômodo antes de definir o caminho.']
 };
 function carePath(){
